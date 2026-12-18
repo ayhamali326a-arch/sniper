@@ -1,0 +1,467 @@
+-- ==========================================
+-- تنظيف الواجهات القديمة عند إعادة التشغيل
+-- ==========================================
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+
+local LocalPlayer = Players.LocalPlayer
+
+local function getGuiParent()
+	local targetParent = LocalPlayer:WaitForChild("PlayerGui")
+	local ok = pcall(function()
+		targetParent = CoreGui
+	end)
+	return targetParent
+end
+
+local guiRoot = getGuiParent()
+for _, guiName in ipairs({"IntroCreditGui", "TargetIndicatorGui", "CustomNotificationGui"}) do
+	local existing = guiRoot:FindFirstChild(guiName)
+	if existing then
+		existing:Destroy()
+	end
+end
+
+local robloxGui = CoreGui:FindFirstChild("RobloxGui")
+if robloxGui then
+	local oldBtnFrame = robloxGui:FindFirstChild("ZecadaTargetButtonFrame")
+	if oldBtnFrame then
+		oldBtnFrame:Destroy()
+	end
+end
+
+-- ==========================================
+-- الواجهة والأزرار (محفوظة كما هي)
+-- ==========================================
+local Frame = Instance.new("Frame")
+Frame.Name = "ZecadaTargetButtonFrame"
+Frame.Size = UDim2.new(0, 150, 0, 150)
+Frame.Position = UDim2.new(0.8, 0, 0, 0)
+Frame.BackgroundTransparency = 1
+Frame.Parent = robloxGui or guiRoot
+
+local t1 = {}
+t1.value1 = Instance.new("ImageButton")
+t1.value1.Size = UDim2.new(0, 70, 0, 70)
+t1.value1.Position = UDim2.new(0.5, -35, 0.5, -35)
+t1.value1.Image = "rbxassetid://15438035146"
+t1.value1.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+t1.value1.BackgroundTransparency = 0.2
+t1.value1.AutoButtonColor = false
+t1.value1.Parent = Frame
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = t1.value1
+
+t1.value1.MouseEnter:Connect(function()
+	t1.value1:TweenSize(UDim2.new(0, 80, 0, 80), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
+end)
+
+t1.value1.MouseLeave:Connect(function()
+	t1.value1:TweenSize(UDim2.new(0, 70, 0, 70), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
+end)
+
+t1.value2 = Instance.new("ScreenGui")
+t1.value2.Name = "IntroCreditGui"
+t1.value2.ResetOnSpawn = false
+t1.value2.Parent = guiRoot
+
+t1.value3 = Instance.new("Frame")
+t1.value3.Size = UDim2.new(0, 300, 0, 60)
+t1.value3.Position = UDim2.new(1, -310, 1, 100)
+t1.value3.AnchorPoint = Vector2.new(0, 1)
+t1.value3.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+t1.value3.BackgroundTransparency = 0.1
+t1.value3.ClipsDescendants = true
+t1.value3.Parent = t1.value2
+Instance.new("UICorner", t1.value3).CornerRadius = UDim.new(0, 12)
+
+local ImageLabel = Instance.new("ImageLabel")
+ImageLabel.Size = UDim2.new(0, 40, 0, 40)
+ImageLabel.Position = UDim2.new(0, 10, 0, 10)
+ImageLabel.BackgroundTransparency = 1
+ImageLabel.Image = "rbxassetid://77474537431792"
+ImageLabel.Parent = t1.value3
+
+local TextLabel = Instance.new("TextLabel")
+TextLabel.Size = UDim2.new(1, -60, 0, 20)
+TextLabel.Position = UDim2.new(0, 60, 0, 10)
+TextLabel.BackgroundTransparency = 1
+TextLabel.Text = "Script Ativado"
+TextLabel.Font = Enum.Font.GothamBold
+TextLabel.TextSize = 16
+TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+TextLabel.Parent = t1.value3
+
+local TextLabel2 = Instance.new("TextLabel")
+TextLabel2.Size = UDim2.new(1, -60, 0, 20)
+TextLabel2.Position = UDim2.new(0, 60, 0, 30)
+TextLabel2.BackgroundTransparency = 1
+TextLabel2.Text = "By ZecadaDiv"
+TextLabel2.Font = Enum.Font.Gotham
+TextLabel2.TextSize = 14
+TextLabel2.TextColor3 = Color3.fromRGB(200, 200, 200)
+TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
+TextLabel2.Parent = t1.value3
+
+local Sound = Instance.new("Sound")
+Sound.SoundId = "rbxassetid://6026984224"
+Sound.Volume = 1
+Sound.Parent = workspace
+Sound:Play()
+Debris:AddItem(Sound, 3)
+
+t1.value3:TweenPosition(UDim2.new(1, -310, 1, -161), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.5, true)
+task.delay(5, function()
+	if t1.value3 and t1.value3.Parent then
+		t1.value3:TweenPosition(UDim2.new(1, -310, 1, 100), Enum.EasingDirection.In, Enum.EasingStyle.Quad, 0.4, true)
+		task.wait(0.4)
+	end
+	if t1.value2 and t1.value2.Parent then
+		t1.value2:Destroy()
+	end
+end)
+
+-- ==========================================
+-- إعدادات الاستهداف والمؤشر
+-- ==========================================
+t1.value4 = Players
+t1.value5 = RunService
+t1.value6 = ReplicatedStorage
+t1.value7 = workspace.CurrentCamera
+t1.value8 = LocalPlayer
+t1.value9 = false
+t1.value10 = nil
+t1.value11 = nil
+t1.value12 = Drawing.new("Circle")
+t1.value12.Radius = 10
+t1.value12.Thickness = 2
+t1.value12.Color = Color3.fromRGB(255, 0, 0)
+t1.value12.Filled = false
+t1.value12.Visible = false
+
+t1.value13 = {}
+for _ = 1, 4 do
+	local Line = Drawing.new("Line")
+	Line.Thickness = 2
+	Line.Color = Color3.fromRGB(255, 0, 0)
+	Line.Visible = false
+	table.insert(t1.value13, Line)
+end
+
+local ScreenGui = Instance.new("ScreenGui", guiRoot)
+ScreenGui.Name = "TargetIndicatorGui"
+ScreenGui.ResetOnSpawn = false
+
+t1.value14 = Instance.new("TextLabel")
+t1.value14.Size = UDim2.new(0, 30, 0, 30)
+t1.value14.BackgroundTransparency = 0.3
+t1.value14.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+t1.value14.TextColor3 = Color3.fromRGB(255, 0, 0)
+t1.value14.Font = Enum.Font.GothamBold
+t1.value14.TextSize = 24
+t1.value14.Visible = false
+t1.value14.Parent = ScreenGui
+
+local UICorner2 = Instance.new("UICorner")
+UICorner2.CornerRadius = UDim.new(1, 0)
+UICorner2.Parent = t1.value14
+
+t1.value15 = Instance.new("ScreenGui")
+t1.value15.Name = "CustomNotificationGui"
+t1.value15.ResetOnSpawn = false
+t1.value15.Parent = guiRoot
+
+t1.value16 = false
+
+function t1.value17(targetPlr)
+	if t1.value16 then
+		return
+	end
+	t1.value16 = true
+
+	local Frame2 = Instance.new("Frame")
+	Frame2.Size = UDim2.new(0, 250, 0, 60)
+	Frame2.Position = UDim2.new(1, -260, 1, 100)
+	Frame2.AnchorPoint = Vector2.new(0, 1)
+	Frame2.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	Frame2.BackgroundTransparency = 0.1
+	Frame2.ClipsDescendants = true
+	Frame2.Parent = t1.value15
+	Instance.new("UICorner", Frame2).CornerRadius = UDim.new(0, 12)
+
+	local ImageLabel2 = Instance.new("ImageLabel")
+	ImageLabel2.Size = UDim2.new(0, 40, 0, 40)
+	ImageLabel2.Position = UDim2.new(0, 10, 0, 10)
+	ImageLabel2.BackgroundTransparency = 1
+	ImageLabel2.Image = "rbxasset://textures/ui/GuiImagePlaceholder.png"
+	ImageLabel2.Parent = Frame2
+
+	local TextLabel3 = Instance.new("TextLabel")
+	TextLabel3.Size = UDim2.new(1, -60, 0, 20)
+	TextLabel3.Position = UDim2.new(0, 60, 0, 10)
+	TextLabel3.BackgroundTransparency = 1
+	TextLabel3.Text = targetPlr and "Alvo Travado" or "Nenhum Alvo"
+	TextLabel3.Font = Enum.Font.GothamBold
+	TextLabel3.TextSize = 16
+	TextLabel3.TextColor3 = Color3.fromRGB(255, 255, 255)
+	TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
+	TextLabel3.Parent = Frame2
+
+	local TextLabel4 = Instance.new("TextLabel")
+	TextLabel4.Size = UDim2.new(1, -60, 0, 20)
+	TextLabel4.Position = UDim2.new(0, 60, 0, 30)
+	TextLabel4.BackgroundTransparency = 1
+	TextLabel4.Text = targetPlr and targetPlr.Name or "Desconhecido"
+	TextLabel4.Font = Enum.Font.Gotham
+	TextLabel4.TextSize = 14
+	TextLabel4.TextColor3 = Color3.fromRGB(200, 200, 200)
+	TextLabel4.TextXAlignment = Enum.TextXAlignment.Left
+	TextLabel4.Parent = Frame2
+
+	task.spawn(function()
+		if targetPlr then
+			local ok, thumb = pcall(function()
+				return t1.value4:GetUserThumbnailAsync(
+					targetPlr.UserId,
+					Enum.ThumbnailType.HeadShot,
+					Enum.ThumbnailSize.Size48x48
+				)
+			end)
+			if ok and thumb and ImageLabel2 and ImageLabel2.Parent then
+				ImageLabel2.Image = thumb
+			end
+		else
+			if ImageLabel2 and ImageLabel2.Parent then
+				ImageLabel2.Image = "rbxassetid://6031094678"
+			end
+		end
+	end)
+
+	Frame2:TweenPosition(UDim2.new(1, -260, 1, -100), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.3, true)
+	task.delay(2, function()
+		if Frame2 and Frame2.Parent then
+			Frame2:TweenPosition(UDim2.new(1, -260, 1, 100), Enum.EasingDirection.In, Enum.EasingStyle.Quad, 0.3, true)
+			task.wait(0.3)
+			if Frame2 and Frame2.Parent then
+				Frame2:Destroy()
+			end
+		end
+		t1.value16 = false
+	end)
+end
+
+-- ==========================================
+-- استهداف فوري للقريب والبعيد بدون تعليق
+-- ==========================================
+function t1.isDead(targetPlr)
+	local char = targetPlr and targetPlr.Character
+	if not char then
+		return true
+	end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return true
+	end
+	return hum.Health <= 0
+end
+
+function t1.findClosestEnemy()
+	local myChar = t1.value8.Character
+	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	if not myRoot then
+		return nil
+	end
+
+	local bestDist = math.huge
+	local bestPlr = nil
+
+	for _, plrObj in ipairs(t1.value4:GetPlayers()) do
+		if plrObj ~= t1.value8 and plrObj.Team ~= t1.value8.Team then
+			local char = plrObj.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root and not t1.isDead(plrObj) then
+				local dist = (myRoot.Position - root.Position).Magnitude
+				if dist < bestDist then
+					bestDist = dist
+					bestPlr = plrObj
+				end
+			end
+		end
+	end
+
+	return bestPlr
+end
+
+local crosshairBound = false
+
+function t1.updateCrosshair(targetPlr)
+	local char = targetPlr and targetPlr.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local cam = workspace.CurrentCamera or t1.value7
+
+	if targetPlr and root and cam then
+		local screenPos, onScreen = cam:WorldToViewportPoint(root.Position)
+		if onScreen then
+			local pt = Vector2.new(screenPos.X, screenPos.Y)
+			t1.value12.Position = pt
+			t1.value12.Visible = true
+			t1.value14.Visible = false
+
+			local pad = 12
+			local tickLen = 5
+			t1.value13[1].From = Vector2.new(pt.X - pad, pt.Y)
+			t1.value13[1].To = Vector2.new(pt.X - pad - tickLen, pt.Y)
+			t1.value13[2].From = Vector2.new(pt.X + pad, pt.Y)
+			t1.value13[2].To = Vector2.new(pt.X + pad + tickLen, pt.Y)
+			t1.value13[3].From = Vector2.new(pt.X, pt.Y - pad)
+			t1.value13[3].To = Vector2.new(pt.X, pt.Y - pad - tickLen)
+			t1.value13[4].From = Vector2.new(pt.X, pt.Y + pad)
+			t1.value13[4].To = Vector2.new(pt.X, pt.Y + pad + tickLen)
+
+			for _, lineObj in ipairs(t1.value13) do
+				lineObj.Visible = true
+			end
+			return
+		end
+
+		t1.value12.Visible = false
+		for _, lineObj in ipairs(t1.value13) do
+			lineObj.Visible = false
+		end
+
+		if cam.CFrame:PointToObjectSpace(root.Position).X > 0 then
+			t1.value14.Position = UDim2.new(1, -35, 0.5, -15)
+			t1.value14.Text = ">"
+		else
+			t1.value14.Position = UDim2.new(0, 5, 0.5, -15)
+			t1.value14.Text = "<"
+		end
+		t1.value14.Visible = true
+		return
+	end
+
+	t1.value12.Visible = false
+	t1.value14.Visible = false
+	for _, lineObj in ipairs(t1.value13) do
+		lineObj.Visible = false
+	end
+end
+
+function t1.setTarget(targetPlr)
+	local prevTarget = t1.value10
+	t1.value10 = targetPlr
+
+	if targetPlr then
+		if not crosshairBound then
+			crosshairBound = true
+			t1.value5:BindToRenderStep("UpdateCrosshair", Enum.RenderPriority.Camera.Value + 1, function()
+				t1.updateCrosshair(t1.value10)
+			end)
+		end
+		if targetPlr ~= prevTarget then
+			t1.value17(targetPlr)
+		end
+		return
+	end
+
+	if crosshairBound then
+		crosshairBound = false
+		pcall(function()
+			t1.value5:UnbindFromRenderStep("UpdateCrosshair")
+		end)
+	end
+	t1.value12.Visible = false
+	t1.value14.Visible = false
+	for _, lineObj in ipairs(t1.value13) do
+		lineObj.Visible = false
+	end
+	if prevTarget ~= nil then
+		t1.value17(nil)
+	end
+end
+
+local function getSniperTool()
+	local myChar = t1.value8.Character
+	local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+	local sniperTool = myChar and myChar:FindFirstChild("Sniper")
+
+	if not sniperTool then
+		for _, container in ipairs({ myChar, t1.value8:FindFirstChild("Backpack") }) do
+			if container then
+				for _, item in ipairs(container:GetChildren()) do
+					if item:IsA("Tool") and string.find(string.lower(item.Name), "sniper") then
+						sniperTool = item
+						break
+					end
+				end
+			end
+			if sniperTool then
+				break
+			end
+		end
+	end
+
+	if sniperTool and myChar and myHum and sniperTool.Parent ~= myChar then
+		myHum:EquipTool(sniperTool)
+	end
+
+	return sniperTool
+end
+
+local function fireAtTarget(targetPlr)
+	local char = targetPlr and targetPlr.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not root then
+		return
+	end
+
+	local aimPos = root.Position
+	if hum and hum.MoveDirection.Magnitude > 0 then
+		aimPos = root.Position + (hum.MoveDirection * 4)
+	end
+
+	local sniperTool = getSniperTool()
+	local eventsFolder = t1.value6:FindFirstChild("Events")
+	local remoteFolder = eventsFolder and eventsFolder:FindFirstChild("Remote")
+	local shotRemote = remoteFolder and remoteFolder:FindFirstChild("ShotTarget")
+
+	if shotRemote and shotRemote:IsA("RemoteEvent") and sniperTool then
+		pcall(function()
+			shotRemote:FireServer(aimPos, sniperTool.Name, sniperTool)
+		end)
+	end
+end
+
+function t1.triggerLock()
+	pcall(function()
+		local lockedPlr = t1.findClosestEnemy()
+		if not lockedPlr then
+			t1.setTarget(nil)
+			return
+		end
+
+		t1.setTarget(lockedPlr)
+		fireAtTarget(lockedPlr)
+
+		task.spawn(function()
+			local currentTarget = lockedPlr
+			while t1.value10 == currentTarget and not t1.isDead(currentTarget) do
+				task.wait(0.15)
+			end
+			if t1.value10 == currentTarget then
+				t1.setTarget(nil)
+			end
+		end)
+	end)
+end
+
+t1.value1.MouseButton1Down:Connect(function()
+	t1.triggerLock()
+end)
